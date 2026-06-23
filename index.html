@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanPick - товари для щодня</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #647089;
+      --accent: #3158e8;
+      --accent-dark: #2342c4;
+      --accent-soft: #eaf0ff;
+      --border: #dfe6f3;
+      --danger: #d63b3b;
+      --shadow: 0 18px 45px rgba(25, 37, 68, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    button, input { font: inherit; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .container {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(246, 248, 252, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 72px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(49, 88, 232, 0.26);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .nav a:hover { color: var(--accent); }
+
+    .cart-link, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cart-link, .btn-primary {
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 12px 25px rgba(49, 88, 232, 0.24);
+    }
+
+    .cart-link:hover, .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+    }
+
+    .cart-count {
+      display: grid;
+      place-items: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      color: var(--accent);
+      background: #fff;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .btn-soft {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-soft:hover {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .btn-danger {
+      color: #a33131;
+      background: #ffecec;
+      box-shadow: none;
+    }
+
+    .btn-danger:hover {
+      color: #fff;
+      background: var(--danger);
+    }
+
+    .hero {
+      padding: 76px 0 62px;
+      background:
+        radial-gradient(circle at 85% 22%, rgba(49, 88, 232, 0.14), transparent 30%),
+        linear-gradient(135deg, #ffffff 0%, #edf3ff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      align-items: center;
+      gap: 42px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      margin-bottom: 14px;
+      padding: 7px 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.88rem;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 22px;
+      font-size: clamp(2.35rem, 5vw, 4.55rem);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 610px;
+      margin-bottom: 30px;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+
+    .hero-card {
+      overflow: hidden;
+      padding: 28px;
+      min-height: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-art {
+      display: grid;
+      place-items: center;
+      min-height: 210px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #f7fbff, #e5edff);
+      font-size: 5.2rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 14px;
+      background: #f9fbff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .stat strong { display: block; font-size: 1.1rem; }
+    .stat span { color: var(--muted); font-size: 0.85rem; }
+
+    section { padding: 72px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      line-height: 1.15;
+    }
+
+    .section-head p {
+      max-width: 520px;
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .product-card, .feature, .cart-panel, .summary-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(25, 37, 68, 0.07);
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .product-image {
+      display: grid;
+      place-items: center;
+      min-height: 178px;
+      background: linear-gradient(145deg, #eef4ff, #ffffff);
+      font-size: 4rem;
+    }
+
+    .product-content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .product-content h3 {
+      margin-bottom: 0;
+      font-size: 1.05rem;
+      line-height: 1.25;
+    }
+
+    .product-content p {
+      flex: 1;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price {
+      white-space: nowrap;
+      font-size: 1.24rem;
+      font-weight: 900;
+    }
+
+    .features {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature {
+      padding: 22px;
+      background: #f9fbff;
+    }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 14px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 14px;
+      font-size: 1.45rem;
+    }
+
+    .feature h3 { margin-bottom: 8px; font-size: 1.05rem; }
+    .feature p { margin-bottom: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .cart-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cart-panel { padding: 10px; }
+
+    .empty-cart {
+      padding: 36px 22px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item:last-child { border-bottom: 0; }
+    .cart-item h3 { margin-bottom: 4px; font-size: 1rem; }
+    .cart-item p { margin-bottom: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .quantity-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      background: #f2f5fb;
+      border-radius: 999px;
+    }
+
+    .qty-btn {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .qty-btn:hover {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .qty-value {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .remove-btn {
+      border: 0;
+      padding: 9px 12px;
+      color: #a33131;
+      background: #ffecec;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .remove-btn:hover {
+      color: #fff;
+      background: var(--danger);
+    }
+
+    .summary-panel {
+      position: sticky;
+      top: 96px;
+      padding: 22px;
+      border-radius: 20px;
+    }
+
+    .summary-row, .summary-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .summary-row {
+      margin-bottom: 14px;
+      color: var(--muted);
+    }
+
+    .summary-total {
+      margin: 18px 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    .checkout-form {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkout-form h3 {
+      margin-bottom: 0;
+      font-size: 1.05rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-field label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .form-field input {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: #f9fbff;
+      outline: 0;
+      transition: border 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .form-field input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(49, 88, 232, 0.12);
+    }
+
+    .summary-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer {
+      padding: 32px 0;
+      color: #dce5ff;
+      background: #121a2c;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer p { margin: 0; }
+
+    .contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #aebbe0;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .cart-shell { grid-template-columns: 1fr; }
+      .products-grid, .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-panel { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 22px, 1120px); }
+      .brand span:last-child, .nav a:not(.cart-link) { display: none; }
+      .hero { padding: 52px 0 46px; }
+      .hero-card { min-height: auto; padding: 18px; border-radius: 20px; }
+      .hero-art { min-height: 165px; font-size: 4rem; }
+      .hero-stats, .products-grid, .features-grid, .form-grid { grid-template-columns: 1fr; }
+      section { padding: 50px 0; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 12px; }
+      .product-bottom { align-items: stretch; flex-direction: column; }
+      .product-bottom .btn { width: 100%; }
+      .cart-item { grid-template-columns: 1fr; gap: 12px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark">UP</span>
+        <span>UrbanPick</span>
+      </div>
+      <nav class="nav" aria-label="Головна навігація">
+        <a href="#products">Товари</a>
+        <a href="#features">Переваги</a>
+        <a class="cart-link" href="#cart" aria-label="Перейти до кошика">
+          Кошик <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Товари для зручного міського життя</span>
+          <h1>Практичні речі, які роблять кожен день простішим.</h1>
+          <p>Обирайте компактні, стильні та корисні аксесуари для дому, роботи, подорожей і щоденного ритму.</p>
+          <a class="btn btn-primary" href="#products">Перейти до товарів</a>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="hero-art">🎧</div>
+          <div class="hero-stats">
+            <div class="stat"><strong>7</strong><span>товарів</span></div>
+            <div class="stat"><strong>24 год</strong><span>обробка</span></div>
+            <div class="stat"><strong>4.9</strong><span>оцінка</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="products">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Каталог</span>
+            <h2>Популярні товари</h2>
+          </div>
+          <p>Додайте потрібні позиції в кошик, змінюйте кількість і оформлюйте замовлення без перезавантаження сторінки.</p>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Сервіс</span>
+            <h2>Чому обирають нас</h2>
+          </div>
+          <p>Ми зібрали товари, які легко вписуються в щоденні сценарії та не ускладнюють покупку.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature">
+            <div class="feature-icon">✓</div>
+            <h3>Перевірена якість</h3>
+            <p>У каталозі лише корисні речі з практичним дизайном.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">↗</div>
+            <h3>Швидка відправка</h3>
+            <p>Оперативно обробляємо замовлення та повідомляємо статус.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">€</div>
+            <h3>Чесні ціни</h3>
+            <p>Повна вартість завжди видима в кошику.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">☎</div>
+            <h3>Підтримка поруч</h3>
+            <p>Допоможемо з вибором і деталями замовлення.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Кошик</span>
+            <h2>Ваше замовлення</h2>
+          </div>
+          <p>Товари зберігаються в браузері, тому кошик не зникне після оновлення сторінки.</p>
+        </div>
+        <div class="cart-shell">
+          <div class="cart-panel" id="cartItems"></div>
+          <aside class="summary-panel" aria-label="Підсумок кошика">
+            <div class="summary-row">
+              <span>Товарів у кошику</span>
+              <strong id="summaryCount">0</strong>
+            </div>
+            <div class="summary-total">
+              <span>Разом</span>
+              <span id="summaryTotal">0 €</span>
+            </div>
+            <form class="checkout-form" id="checkoutForm">
+              <h3>Контактні дані</h3>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="firstName">Ім'я</label>
+                  <input id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+                </div>
+                <div class="form-field">
+                  <label for="lastName">Прізвище</label>
+                  <input id="lastName" name="lastName" type="text" autocomplete="family-name" required>
+                </div>
+                <div class="form-field full">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-field full">
+                  <label for="phone">Телефон</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+380 67 123 45 67" required>
+                </div>
+              </div>
+              <div class="summary-actions">
+                <button class="btn btn-primary" type="submit" id="checkoutBtn">Оформити замовлення</button>
+                <button class="btn btn-danger" type="button" id="clearCartBtn">Очистити кошик</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>UrbanPick</strong> © 2026</p>
+      <div class="contacts">
+        <span>hello@urbanpick.ua</span>
+        <span>+380 67 123 45 67</span>
+        <span>Київ, Україна</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const WEBHOOK_URL = "https://morguli2017.app.n8n.cloud/webhook-test/8d1a858b-9def-4f4d-b102-0398c82a3a72";
+
+    const products = [
+      { id: "smart-bottle", name: "Розумна пляшка для води", description: "Нагадує пити воду та показує температуру напою.", price: 29, image: "💧" },
+      { id: "wireless-headphones", name: "Бездротові навушники", description: "Легкі навушники з чистим звуком для роботи й прогулянок.", price: 59, image: "🎧" },
+      { id: "cable-organizer", name: "Органайзер для кабелів", description: "Допомагає тримати зарядки, дроти та адаптери в порядку.", price: 12, image: "🔌" },
+      { id: "desk-led-lamp", name: "Настільна LED-лампа", description: "Регульоване світло для читання, навчання та роботи.", price: 35, image: "💡" },
+      { id: "mini-backpack", name: "Міні-рюкзак для міста", description: "Компактний рюкзак для телефона, гаманця та щоденних речей.", price: 45, image: "🎒" },
+      { id: "thermal-mug", name: "Термогорнятко", description: "Зберігає каву теплою, а холодні напої освіжаючими.", price: 18, image: "☕" },
+      { id: "powerbank", name: "Портативний павербанк", description: "Надійний запас енергії для смартфона в дорозі.", price: 39, image: "🔋" }
+    ];
+
+    const productsGrid = document.getElementById("productsGrid");
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const summaryCount = document.getElementById("summaryCount");
+    const summaryTotal = document.getElementById("summaryTotal");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const clearCartBtn = document.getElementById("clearCartBtn");
+
+    let cart = loadCart();
+
+    function formatPrice(value) {
+      return `${value} €`;
+    }
+
+    // Завантажуємо кошик з localStorage, щоб він не зникав після оновлення сторінки.
+    function loadCart() {
+      const savedCart = localStorage.getItem("urbanpick-cart");
+
+      if (!savedCart) {
+        return {};
+      }
+
+      try {
+        return JSON.parse(savedCart);
+      } catch (error) {
+        return {};
+      }
+    }
+
+    // Зберігаємо актуальний стан кошика в браузері.
+    function saveCart() {
+      localStorage.setItem("urbanpick-cart", JSON.stringify(cart));
+    }
+
+    function getProductById(productId) {
+      return products.find((product) => product.id === productId);
+    }
+
+    function getCartEntries() {
+      return Object.entries(cart)
+        .map(([productId, quantity]) => ({ product: getProductById(productId), quantity }))
+        .filter((entry) => entry.product && entry.quantity > 0);
+    }
+
+    function getOrderItems() {
+      return getCartEntries().map(({ product, quantity }) => ({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+        subtotal: product.price * quantity
+      }));
+    }
+
+    function renderProducts() {
+      productsGrid.innerHTML = products.map((product) => `
+        <article class="product-card">
+          <div class="product-image" aria-hidden="true">${product.image}</div>
+          <div class="product-content">
+            <h3>${product.name}</h3>
+            <p>${product.description}</p>
+            <div class="product-bottom">
+              <span class="price">${formatPrice(product.price)}</span>
+              <button class="btn btn-soft" type="button" data-add="${product.id}">Додати в кошик</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCart() {
+      const entries = getCartEntries();
+      const totalQuantity = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+      const totalPrice = entries.reduce((sum, entry) => sum + entry.product.price * entry.quantity, 0);
+
+      cartCount.textContent = totalQuantity;
+      summaryCount.textContent = totalQuantity;
+      summaryTotal.textContent = formatPrice(totalPrice);
+
+      if (entries.length === 0) {
+        cartItems.innerHTML = '<div class="empty-cart">Кошик порожній. Додайте товари з каталогу вище.</div>';
+        checkoutBtn.disabled = true;
+        clearCartBtn.disabled = true;
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      clearCartBtn.disabled = false;
+
+      cartItems.innerHTML = entries.map(({ product, quantity }) => `
+        <article class="cart-item">
+          <div>
+            <h3>${product.name}</h3>
+            <p>${formatPrice(product.price)} × ${quantity} = <strong>${formatPrice(product.price * quantity)}</strong></p>
+          </div>
+          <div class="quantity-controls" aria-label="Кількість товару ${product.name}">
+            <button class="qty-btn" type="button" data-decrease="${product.id}" aria-label="Зменшити кількість">−</button>
+            <span class="qty-value">${quantity}</span>
+            <button class="qty-btn" type="button" data-increase="${product.id}" aria-label="Збільшити кількість">+</button>
+          </div>
+          <button class="remove-btn" type="button" data-remove="${product.id}">Видалити</button>
+        </article>
+      `).join("");
+    }
+
+    function updateCart(productId, quantity) {
+      if (quantity <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = quantity;
+      }
+
+      saveCart();
+      renderCart();
+    }
+
+    // Додаємо товар або збільшуємо кількість, якщо він уже є в кошику.
+    function addToCart(productId) {
+      updateCart(productId, (cart[productId] || 0) + 1);
+    }
+
+    function getCustomerData() {
+      const formData = new FormData(checkoutForm);
+
+      return {
+        firstName: formData.get("firstName").trim(),
+        lastName: formData.get("lastName").trim(),
+        email: formData.get("email").trim(),
+        phone: formData.get("phone").trim()
+      };
+    }
+
+    function createOrderPayload() {
+      const items = getOrderItems();
+
+      return {
+        customer: getCustomerData(),
+        items,
+        totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
+        totalPrice: items.reduce((sum, item) => sum + item.subtotal, 0),
+        currency: "EUR",
+        source: "UrbanPick landing page",
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    // Відправляємо замовлення у n8n webhook. Fallback допомагає при відкритті сторінки як file://.
+    async function sendOrderToWebhook(payload) {
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Webhook returned ${response.status}`);
+        }
+      } catch (error) {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+      }
+    }
+
+    productsGrid.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-add]");
+
+      if (button) {
+        addToCart(button.dataset.add);
+      }
+    });
+
+    cartItems.addEventListener("click", (event) => {
+      const increaseButton = event.target.closest("[data-increase]");
+      const decreaseButton = event.target.closest("[data-decrease]");
+      const removeButton = event.target.closest("[data-remove]");
+
+      if (increaseButton) {
+        const productId = increaseButton.dataset.increase;
+        updateCart(productId, (cart[productId] || 0) + 1);
+      }
+
+      if (decreaseButton) {
+        const productId = decreaseButton.dataset.decrease;
+        updateCart(productId, (cart[productId] || 0) - 1);
+      }
+
+      if (removeButton) {
+        updateCart(removeButton.dataset.remove, 0);
+      }
+    });
+
+    clearCartBtn.addEventListener("click", () => {
+      cart = {};
+      saveCart();
+      renderCart();
+    });
+
+    checkoutForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (getCartEntries().length === 0) {
+        return;
+      }
+
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = "Відправляємо...";
+
+      try {
+        await sendOrderToWebhook(createOrderPayload());
+        alert("Дякуємо за замовлення! Ми зв'яжемося з вами найближчим часом.");
+        cart = {};
+        saveCart();
+        checkoutForm.reset();
+        renderCart();
+      } catch (error) {
+        alert("Не вдалося відправити замовлення. Перевірте підключення або webhook і спробуйте ще раз.");
+      } finally {
+        checkoutBtn.textContent = "Оформити замовлення";
+        renderCart();
+      }
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
